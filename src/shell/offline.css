@@ -3,7 +3,7 @@
 .offline-page .offline-sections {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   max-width: 780px;
 }
 
@@ -15,7 +15,7 @@
 }
 
 .offline-page .offline-install {
-  padding: 10px 18px;
+  padding: 9px 18px;
 }
 
 /* ------------------------------------------------ iOS: 공유 → 홈 화면에 추가 */
@@ -62,8 +62,8 @@
 
 .offline-page .shell-status-dot {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--muted);
   transform: translateY(-1px);
@@ -118,7 +118,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .offline-page .pack-row {
@@ -139,16 +139,17 @@
 .offline-page .pack-icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-xs);
-  background: var(--accent-soft);
+  background: var(--bg);
   color: var(--accent);
 }
 
 .offline-page .pack-icon svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 }
 
 .offline-page .pack-meta {
@@ -163,7 +164,8 @@
 }
 
 .offline-page .pack-size {
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -173,7 +175,8 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -196,8 +199,7 @@
 .offline-page .pack-bar {
   display: block;
   width: 76px;
-  height: 5px;
-  border-radius: 999px;
+  height: 3px;
   background: var(--line);
   overflow: hidden;
 }

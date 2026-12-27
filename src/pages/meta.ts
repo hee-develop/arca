@@ -7,7 +7,7 @@ import { APP_NAME, APP_TAGLINE } from '../config.ts'
 
 export type ToolGroupId = 'image' | 'pdf' | 'pick' | 'life'
 
-/** 사이드바·홈에 보이는 그룹과 그 순서. 이 배열 순서가 화면 순서다 */
+/** 홈 카테고리·색인에 보이는 그룹과 그 순서. 이 배열 순서가 화면 순서다 */
 export const TOOL_GROUPS: { id: ToolGroupId; name: string }[] = [
   { id: 'image', name: '이미지' },
   { id: 'pdf', name: 'PDF' },
@@ -15,10 +15,15 @@ export const TOOL_GROUPS: { id: ToolGroupId; name: string }[] = [
   { id: 'life', name: '생활' },
 ]
 
+export const GROUP_NAME: Record<ToolGroupId, string> = Object.fromEntries(
+  TOOL_GROUPS.map((g) => [g.id, g.name]),
+) as Record<ToolGroupId, string>
+
 export type Route =
   | { name: 'home' }
   /** tab 은 한 도구 안의 추가 탭 주소(`/tool/{id}/{tab}`)다 */
   | { name: 'tool'; id: string; tab?: string }
+  | { name: 'about' }
   | { name: 'offline' }
   | { name: 'notfound' }
 
@@ -57,28 +62,25 @@ export const TAB_PAGES: TabPage[] = []
 export const HOME_PAGE: PageInfo = {
   path: '/',
   title: `${APP_NAME} - ${APP_TAGLINE}`,
-  description: '설치 없이 브라우저에서 쓰는 도구상자입니다. 파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다.',
+  description: '설치 없이 브라우저에서 쓰는 일상 도구상자입니다. 파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다.',
+}
+
+export const ABOUT_PAGE: PageInfo = {
+  path: '/about',
+  title: titled('소개'),
+  description: `${APP_NAME} 소개와 기기 내 처리 원칙, 오프라인 사용, 기능 제안 안내입니다.`,
 }
 
 export const OFFLINE_PAGE: PageInfo = {
   path: '/offline',
-  title: titled('오프라인·설치'),
+  title: titled('앱 설치'),
   description: `${APP_NAME}를 앱으로 설치하고 인터넷 없이 쓰도록 저장합니다.`,
 }
 
 /** 앱이 아는 주소 전부(404 제외) */
-export const PAGES: PageInfo[] = [HOME_PAGE, ...TOOL_PAGES, ...TAB_PAGES, OFFLINE_PAGE]
+export const PAGES: PageInfo[] = [HOME_PAGE, ...TOOL_PAGES, ...TAB_PAGES, ABOUT_PAGE, OFFLINE_PAGE]
 
 export const NOT_FOUND = { title: titled('없는 화면'), heading: '없는 화면입니다', link: '홈으로' }
-
-/** 도구가 하나도 없을 때 홈에 보이는 문구(shell/Home 과 build/pages.ts 가 함께 쓴다) */
-export const HOME_EMPTY = '도구를 준비하고 있습니다'
-
-export const HOME_NOTE = {
-  before: '앱으로 설치하거나 인터넷 없이 쓰려면 ',
-  link: '오프라인·설치',
-  after: '를 보세요.',
-}
 
 /** 끝 슬래시·`.html`·`/index` 를 뗀 모양. 정규 주소인지 아는지는 따지지 않는다 */
 export function normalizePath(pathname: string): string {
@@ -91,6 +93,7 @@ export function normalizePath(pathname: string): string {
 
 const ROUTES = new Map<string, Route>([
   ['/', { name: 'home' }],
+  ['/about', { name: 'about' }],
   ['/offline', { name: 'offline' }],
   ...TOOL_PAGES.map((p): [string, Route] => [p.path, { name: 'tool', id: p.id }]),
   ...TAB_PAGES.map((p): [string, Route] => [p.path, { name: 'tool', id: p.id, tab: p.tab }]),
@@ -107,9 +110,9 @@ export const pageOf = (pathname: string): PageInfo | undefined => {
 
 export const toolPath = (id: string) => `/tool/${id}`
 
-/** 예전 해시 주소(`#/`, `#/tool/{id}`, `#/offline`)를 새 주소로. 쿼리는 해시 앞뒤 어디에 있든 남긴다. 예전 주소가 아니면 null */
+/** 예전 해시 주소(`#/`, `#/tool/{id}`, `#/offline`, `#/about`)를 새 주소로. 쿼리는 해시 앞뒤 어디에 있든 남긴다. 예전 주소가 아니면 null */
 export function legacyUrl(search: string, hash: string): string | null {
-  const m = /^#\/(?:(tool\/[\w-]+)(?:\/[^?]*)?|(offline)\/?)?(?:\?(.*))?$/.exec(hash)
+  const m = /^#\/(?:(tool\/[\w-]+)(?:\/[^?]*)?|(offline|about)\/?)?(?:\?(.*))?$/.exec(hash)
   if (!m) return null
   const query = [search.slice(1), m[3]].filter(Boolean).join('&')
   return `/${m[1] ?? m[2] ?? ''}${query ? `?${query}` : ''}`

@@ -2,10 +2,10 @@
  * 주소마다 내보낼 HTML·robots.txt·sitemap.xml 을 만드는 순수 함수. 원본 글은 src/pages/(앱 화면과 같은 곳)에서 읽는다.
  * React 가 뜨기 전(또는 JS 가 꺼진 때)에 보이는 #root 안의 정적 본문은 앱 화면과 같은 글·같은 클래스를 쓴다.
  */
-import { APP_NAME, APP_PRIVACY, APP_TAGLINE, COPYRIGHT } from '../src/config.ts'
+import { APP_NAME, COPYRIGHT } from '../src/config.ts'
 import { GUIDES, GUIDE_HEADINGS } from '../src/pages/guides.ts'
 import { HEADERS, type HeaderId } from '../src/pages/headers.ts'
-import { HOME_EMPTY, HOME_NOTE, NOT_FOUND, PAGES, TOOL_GROUPS, TOOL_PAGES, toolPath, type PageInfo } from '../src/pages/meta.ts'
+import { NOT_FOUND, PAGES, TOOL_GROUPS, TOOL_PAGES, type PageInfo } from '../src/pages/meta.ts'
 
 export const OG_IMAGE = { path: '/og.png', width: 1200, height: 630 }
 
@@ -32,6 +32,9 @@ const e = escapeHtml
 const header = (title: string, description: string) =>
   `<header class="tool-header"><div><h1>${e(title)}</h1><p>${e(description)}</p></div></header>`
 
+const inner = (body: string) =>
+  `<div class="inner-page"><div class="inner-wrap"><a class="back-link" href="/">← 홈</a>${body}</div></div>`
+
 function guideHtml(path: string) {
   const guide = GUIDES[path]
   if (!guide) return ''
@@ -41,52 +44,52 @@ function guideHtml(path: string) {
   )
 }
 
-/** 그룹 순서대로, 도구가 있는 그룹만(앱 화면의 toolsByGroup 과 같은 규칙) */
 const pagesByGroup = () =>
   TOOL_GROUPS.map((group) => ({ group, pages: TOOL_PAGES.filter((t) => t.group === group.id) })).filter((g) => g.pages.length > 0)
 
 function homeHtml() {
-  const sections = pagesByGroup()
-    .map(({ group, pages }) => {
-      const cards = pages
-        .map(
-          (t) =>
-            `<a class="tool-card" data-group="${group.id}" href="${e(t.path)}"><strong>${e(t.name)}</strong><span class="tool-card-icon"></span></a>`,
-        )
-        .join('')
-      return `<section class="home-group"><h2 class="home-group-title">${e(group.name)}</h2><div class="tool-grid">${cards}</div></section>`
-    })
-    .join('')
-  const groups = sections || `<p class="empty">${e(HOME_EMPTY)}</p>`
-  return (
-    `<div class="home"><header class="home-hero"><h1>${e(APP_NAME)}</h1><p class="home-tagline">${e(APP_TAGLINE)}</p><p class="home-privacy">${e(APP_PRIVACY)}</p></header>${groups}` +
-    `<p class="hint home-note">${e(HOME_NOTE.before)}<a href="/offline">${e(HOME_NOTE.link)}</a>${e(HOME_NOTE.after)}</p></div>`
-  )
+  const groups = pagesByGroup()
+  const body =
+    groups.length === 0
+      ? ''
+      : `<div class="home-body"><div class="home-body-inner">${groups
+          .map(
+            ({ group, pages }) =>
+              `<section class="home-section"><div class="home-section-head"><h2 class="home-section-title">${e(group.name)}</h2></div>` +
+              `<div class="index-list">${pages
+                .map(
+                  (t) =>
+                    `<div class="index-row" data-group="${t.group}"><a class="index-row-link" href="${e(t.path)}">` +
+                    `<div class="row-info"><div class="row-top"><h3 class="row-title">${e(t.name)}</h3></div>` +
+                    `<p class="row-desc">${e(t.description)}</p></div></a></div>`,
+                )
+                .join('')}</div></section>`,
+          )
+          .join('')}</div></div>`
+  return `<div class="home"><h1 class="sr-only">${e(APP_NAME)}</h1>${body}</div>`
 }
 
 function contentHtml(path: string | null) {
   if (path === null)
-    return `<div class="not-found"><header class="tool-header"><div><h1>${e(NOT_FOUND.heading)}</h1><p><a href="/">${e(NOT_FOUND.link)}</a></p></div></header></div>`
+    return inner(
+      `<div class="not-found"><header class="tool-header"><div><h1>${e(NOT_FOUND.heading)}</h1><p><a href="/">${e(NOT_FOUND.link)}</a></p></div></header></div>`,
+    )
   if (path === '/') return homeHtml()
-  if (path === '/offline') return header(HEADERS.offline.title, HEADERS.offline.description)
+  if (path === '/about') return inner(`<div class="about-page">${header(HEADERS.about.title, HEADERS.about.description)}</div>`)
+  if (path === '/offline') return inner(`<div class="offline-page">${header(HEADERS.offline.title, HEADERS.offline.description)}</div>`)
   const id = path.slice('/tool/'.length) as HeaderId
-  return header(HEADERS[id].title, HEADERS[id].description) + guideHtml(path)
+  return inner(header(HEADERS[id].title, HEADERS[id].description) + guideHtml(path))
 }
 
-/** #root 안에 넣을 껍데기 모양. 아이콘 자리를 비워 둬서 앱이 뜰 때 글자가 크게 밀리지 않게 한다 */
+/** #root 안에 넣을 껍데기 모양. 앱이 뜨기 전에도 헤더·본문·저작권이 같은 틀로 보인다 */
 export function bodyHtml(path: string | null) {
-  const item = (href: string, label: string, extra = '') =>
-    `<a class="nav-item${extra}" href="${e(href)}"><span class="nav-icon"></span><span class="nav-label">${e(label)}</span></a>`
-  const nav = pagesByGroup()
-    .map(
-      ({ group, pages }) =>
-        `<div class="nav-group">${e(group.name)}</div>` + pages.map((t) => item(toolPath(t.id), t.name)).join(''),
-    )
-    .join('')
   return (
-    `<div class="app"><header class="appbar"><a class="brand" href="/"><img class="logo" src="/favicon.svg" alt="" width="28" height="28"><span class="brand-name">${e(APP_NAME)}</span></a></header>` +
-    `<div class="shell"><nav class="sidebar" aria-label="도구 목록">${item('/', '홈', ' nav-home')}${nav}</nav><main class="content">${contentHtml(path)}</main></div>` +
-    `<footer class="app-footer">${e(COPYRIGHT)}</footer></div>`
+    `<div class="app"><header class="appbar"><div class="appbar-inner">` +
+    `<a class="brand" href="/"><img class="logo" src="/favicon.svg" alt="" width="28" height="28"><span class="brand-name">${e(APP_NAME)}</span></a>` +
+    `<div class="appbar-actions"><a class="appbar-link" href="/about">소개</a><a class="appbar-link" href="/offline">앱 설치</a></div>` +
+    `</div></header>` +
+    `<div class="shell"><main class="content">${contentHtml(path)}</main></div>` +
+    `<footer class="app-footer"><div class="app-footer-inner"><span>${e(COPYRIGHT)}</span></div></footer></div>`
   )
 }
 

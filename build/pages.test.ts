@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { GUIDES } from '../src/pages/guides.ts'
 import { HEADERS } from '../src/pages/headers.ts'
-import { HOME_PAGE, OFFLINE_PAGE, PAGES, TAB_PAGES, TOOL_PAGES, toolPage, type PageInfo } from '../src/pages/meta.ts'
+import { ABOUT_PAGE, HOME_PAGE, OFFLINE_PAGE, PAGES, TAB_PAGES, TOOL_PAGES, toolPage, type PageInfo } from '../src/pages/meta.ts'
 import { escapeHtml, htmlFileOf, pageHtml, parseSiteUrl, renderPages } from './pages.ts'
 
 // 실제 index.html 을 틀로 쓴다 — 채울 자리가 사라지면 여기서 걸린다
@@ -20,6 +20,7 @@ describe('renderPages', () => {
 
   it('주소마다 HTML 과 404.html 을 낸다', () => {
     expect(html(plain).map(([name]) => name).sort()).toEqual([...PAGES.map((p) => htmlFileOf(p.path)), '404.html'].sort())
+    expect(plain).toHaveProperty(['about.html'])
     expect(plain).toHaveProperty(['offline.html'])
     expect(plain).toHaveProperty(['index.html'])
   })
@@ -31,17 +32,18 @@ describe('renderPages', () => {
     for (const p of PAGES) expect(title(plain[htmlFileOf(p.path)]), p.path).toBe(escapeHtml(p.title))
   })
 
-  it('홈 정적 본문에 앱 화면과 같은 머리 문구와 안내가 있다', () => {
+  it('상단바와 소개 화면에 앱과 같은 링크·제목이 있다', () => {
     const home = plain['index.html']
-    expect(home).toContain(
-      '<h1>arca</h1><p class="home-tagline">당신을 위한 도구상자</p><p class="home-privacy">파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다</p>',
-    )
-    expect(home).toContain('<p class="hint home-note">앱으로 설치하거나 인터넷 없이 쓰려면 <a href="/offline">오프라인·설치</a>를 보세요.</p>')
+    expect(home).toContain('<a class="appbar-link" href="/about">소개</a>')
+    expect(home).toContain('<a class="appbar-link" href="/offline">앱 설치</a>')
+    expect(plain['about.html']).toContain('<h1>arca 소개</h1>')
   })
 
   it('404 를 포함한 모든 정적 HTML 의 맨 아래에 저작권 줄이 있다', () => {
     for (const [name, doc] of html(plain))
-      expect(doc, name).toContain('</main></div><footer class="app-footer">© 2026 arca. All rights reserved.</footer></div></div>')
+      expect(doc, name).toContain(
+        '</main></div><footer class="app-footer"><div class="app-footer-inner"><span>© 2026 arca. All rights reserved.</span></div></footer></div></div>',
+      )
   })
 
   it('SITE_URL 이 없으면 canonical·og:url·og:image·sitemap 이 없다', () => {
@@ -87,7 +89,7 @@ function withPages(tools: typeof TOOL_PAGES, tabs: typeof TAB_PAGES) {
   beforeAll(() => {
     TOOL_PAGES.splice(0, Infinity, ...tools)
     TAB_PAGES.splice(0, Infinity, ...tabs)
-    PAGES.splice(0, Infinity, HOME_PAGE, ...tools, ...tabs, OFFLINE_PAGE)
+    PAGES.splice(0, Infinity, HOME_PAGE, ...tools, ...tabs, ABOUT_PAGE, OFFLINE_PAGE)
   })
   afterAll(() => {
     TOOL_PAGES.splice(0, Infinity, ...real.tools)
@@ -99,10 +101,10 @@ function withPages(tools: typeof TOOL_PAGES, tabs: typeof TAB_PAGES) {
 describe('도구가 없을 때', () => {
   withPages([], [])
 
-  it('홈 정적 본문은 빈 상태 문구 하나이고, 그룹 머리글·카드가 없다', () => {
+  it('홈 정적 본문에는 색인 행과 빈 안내 문구가 없다', () => {
     const home = renderPages(template, undefined)['index.html']
-    expect(home).toContain('<p class="empty">도구를 준비하고 있습니다</p>')
-    expect(home).not.toMatch(/home-group|tool-card|nav-group/)
+    expect(home).not.toContain('index-row')
+    expect(home).not.toContain('class="empty"')
   })
 })
 
@@ -123,22 +125,22 @@ describe('도구가 있을 때', () => {
     delete GUIDES['/tool/sample-tool/extra']
   })
 
-  it('도구·탭 주소마다 HTML 을 내고, #root 안에 제목·설명 글이 있다', () => {
+  it('도구·탭 주소마다 HTML 을 내고, #root 안에 제목·설명 글과 홈 링크가 있다', () => {
     const files = renderPages(template, undefined)
     expect(files).toHaveProperty(['tool/sample-tool.html'])
     const doc = files['tool/sample-tool/extra.html']
     expect(doc).toContain('<div id="root"><div class="app">')
+    expect(doc).toContain('<a class="back-link" href="/">← 홈</a>')
     expect(doc).toContain('<h1>보기 탭</h1><p>둘째 탭</p>')
     expect(doc).toContain('<li>&lt;b&gt;넣기&lt;/b&gt;</li>')
     expect(doc).toContain(`<h3>${escapeHtml('왜 "따옴표"인가요?')}</h3>`)
   })
 
-  it('홈에는 도구 링크와 그 도구의 그룹만 있고 빈 상태 문구가 없다', () => {
+  it('홈에는 그룹 머리글과 색인 행이 있고 빈 상태 문구가 없다', () => {
     const home = renderPages(template, undefined)['index.html']
-    const cards = [...home.matchAll(/class="tool-card" data-group="\w+" href="([^"]*)"/g)].map((m) => m[1])
-    expect(cards).toEqual([tool.path])
-    expect([...home.matchAll(/class="home-group-title">([^<]*)</g)].map((m) => m[1])).toEqual(['생활'])
-    expect([...home.matchAll(/class="nav-group">([^<]*)</g)].map((m) => m[1])).toEqual(['생활'])
+    const rows = [...home.matchAll(/class="index-row-link" href="([^"]*)"/g)].map((m) => m[1])
+    expect(rows).toEqual([tool.path])
+    expect(home).toContain('<h2 class="home-section-title">생활</h2>')
     expect(home).not.toContain('class="empty"')
   })
 })

@@ -14,10 +14,10 @@ import { chromium } from '@playwright/test'
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url))
 const svg = readFileSync(`${publicDir}favicon.svg`, 'utf8')
 
-const CLIP_RECT = /<rect width="64" height="64" rx="15"\/>/
+const CLIP_RECT = /<rect width="64" height="64" rx="8"\/>/
 const RIM = /\s*<rect id="arca-rim"[^>]*\/>/
 if (!CLIP_RECT.test(svg)) {
-  throw new Error('favicon.svg 의 클립 rect(rx="15")를 찾지 못했습니다. scripts/icons.mjs 를 함께 고쳐 주세요')
+  throw new Error('favicon.svg 의 클립 rect(rx="8")를 찾지 못했습니다. scripts/icons.mjs 를 함께 고쳐 주세요')
 }
 if (!RIM.test(svg)) {
   throw new Error('favicon.svg 의 #arca-rim rect 를 찾지 못했습니다. scripts/icons.mjs 를 함께 고쳐 주세요')
@@ -53,10 +53,10 @@ try {
   await page.setViewportSize({ width: 1200, height: 630 })
   const mark = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
   await page.setContent(
-    `<html lang="ko"><body style="margin:0;width:1200px;height:630px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#f7f6f3;color:#1d1c22;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif">` +
-      `<img src="${mark}" width="176" height="176"><div style="font-size:88px;font-weight:750;letter-spacing:-0.02em">arca</div>` +
-      `<div style="font-size:42px;font-weight:600">당신을 위한 도구상자</div>` +
-      `<div style="font-size:30px;color:#5f5d68">파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다</div></body></html>`,
+    `<html lang="ko"><body style="margin:0;width:1200px;height:630px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#f5f3ee;color:#141413;font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif">` +
+      `<img src="${mark}" width="156" height="156"><div style="font-family:Georgia,'Times New Roman',serif;font-size:92px;font-weight:400;letter-spacing:-0.01em;line-height:1">arca</div>` +
+      `<div style="width:48px;height:2px;background:#16653c"></div>` +
+      `<div style="font-size:30px;color:#6e6c66">파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다</div></body></html>`,
   )
   await page.locator('img').evaluate((img) => img.decode())
   await page.screenshot({ path: `${publicDir}og.png` })

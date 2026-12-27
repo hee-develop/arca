@@ -4,12 +4,12 @@ const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
 // 도구를 더하면 그 주소(`/tool/{id}`, 추가 탭)를 여기에도 넣는다
-const PATHS = ['/', '/offline', '/nothing']
+const PATHS = ['/', '/about', '/offline', '/nothing']
 
 test('좁은 화면에서 모든 주소가 가로로 넘치지 않는다', { tag: '@core' }, async ({ page }) => {
   for (const path of PATHS) {
     await page.goto(path)
-    await expect(page.locator('main h1')).toBeVisible()
+    await expect(page.locator('main h1'), path).toBeAttached()
     expect(await overflow(page), path).toBeLessThanOrEqual(0)
   }
 })
