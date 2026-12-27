@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+*.local
+*.tsbuildinfo
+tests/fixtures/generated
+test-results
+playwright-report
+.vitest
+coverage

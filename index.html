@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="arca" />
+    <meta name="theme-color" content="#5b46e8" />
+    <meta name="description" content="당신을 위한 도구상자. 파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다" />
+    <title>arca</title>
+    <!-- 예전 해시 주소(/#/tool/…)는 루트 문서(홈)가 먼저 오므로, 앱이 새 화면을 그릴 때까지 홈 본문을 가린다 -->
+    <script>
+      if (/^#\/(tool|offline)/.test(location.hash)) document.documentElement.className = 'legacy-hash'
+    </script>
+    <style>
+      .legacy-hash #root {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="arca">
+  <defs>
+    <clipPath id="arca-clip">
+      <rect width="64" height="64" rx="15"/>
+    </clipPath>
+    <linearGradient id="arca-base" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#2c235e"/>
+      <stop offset="1" stop-color="#141129"/>
+    </linearGradient>
+    <linearGradient id="arca-lid" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#8b7dff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5b46e8" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="arca-clasp" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#d7d2fc" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#arca-clip)">
+    <rect width="64" height="64" fill="url(#arca-base)"/>
+    <rect x="0" y="0" width="64" height="28.5" fill="url(#arca-lid)"/>
+    <rect x="0" y="0" width="64" height="1.5" fill="#ffffff" fill-opacity="0.22"/>
+    <rect x="11" y="0" width="5.5" height="64" fill="#ffffff" fill-opacity="0.1"/>
+    <rect x="47.5" y="0" width="5.5" height="64" fill="#ffffff" fill-opacity="0.1"/>
+    <rect x="0" y="28.5" width="64" height="4" fill="#0d0a1f"/>
+    <rect x="0" y="27.8" width="64" height="1.2" fill="#c4b5fd" fill-opacity="0.45"/>
+    <rect x="20.5" y="19.5" width="23" height="24.5" rx="7.5" fill="#0d0a1f" fill-opacity="0.72"/>
+    <rect x="22.8" y="21.8" width="18.4" height="19.9" rx="5.5" fill="url(#arca-clasp)"/>
+    <circle cx="32" cy="29.6" r="3.1" fill="#231957"/>
+    <path d="M30.6 31.6 H33.4 L34 37.2 H30 Z" fill="#231957"/>
+    <circle cx="32" cy="29.6" r="1.2" fill="#fbbf24"/>
+  </g>
+  <rect id="arca-rim" x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+</svg>

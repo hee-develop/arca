@@ -1,0 +1,38 @@
+{
+  "name": "arca",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "node lint/node_modules/eslint/bin/eslint.js --no-error-on-unmatched-pattern src build e2e tests scripts eslint.config.js playwright.config.ts vite.config.ts vitest.config.ts",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage --testTimeout=120000",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "icons": "node scripts/icons.mjs",
+    "test-cases": "node scripts/test-cases.mjs",
+    "test-cases:check": "node scripts/test-cases.mjs --check",
+    "prepare": "git config core.hooksPath .githooks && npm ci --prefix lint --no-audit --no-fund",
+    "qa": "npm run lint && npm run typecheck && npm run test-cases:check && npm run test && npm run test:e2e"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

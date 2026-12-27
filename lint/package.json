@@ -1,0 +1,15 @@
+{
+  "name": "arca-lint",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "ESLint 도구 모음. 루트와 따로 설치한다(루트의 TypeScript 7 과 typescript-eslint 가 쓰는 TypeScript 6 을 섞지 않으려고)",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

@@ -1,0 +1,274 @@
+/* 오프라인·설치 화면 — 이 화면을 열 때만 로드된다. 한 번 로드된 CSS 는 남으므로 전부 .offline-page 아래로 범위를 잡는다 */
+
+.offline-page .offline-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 780px;
+}
+
+.offline-page .offline-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.offline-page .offline-install {
+  padding: 10px 18px;
+}
+
+/* ------------------------------------------------ iOS: 공유 → 홈 화면에 추가 */
+
+.offline-page .ios-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.offline-page .ios-share {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 3px;
+  vertical-align: -6px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.offline-page .ios-share svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ------------------------------------------------------- 자동 저장 상태 */
+
+.offline-page .shell-status {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.offline-page .shell-status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translateY(-1px);
+}
+
+.offline-page .shell-status[data-tone='ok'] .shell-status-dot {
+  background: var(--ok);
+}
+
+.offline-page .shell-status[data-tone='busy'] .shell-status-dot {
+  background: var(--warn);
+}
+
+.offline-page .shell-status[data-tone='bad'] {
+  color: var(--bad);
+}
+
+.offline-page .shell-status[data-tone='bad'] .shell-status-dot {
+  background: var(--bad);
+}
+
+/* -------------------------------------------------- 오프라인용으로 받기 */
+
+.offline-page .packs {
+  margin-top: 8px;
+}
+
+.offline-page .light-tools {
+  margin: 6px 0 0 16px;
+}
+
+.offline-page .packs-head {
+  margin: 20px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.offline-page .packs-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.offline-page .packs-head .hint {
+  margin-top: 4px;
+}
+
+.offline-page .pack-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.offline-page .pack-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+
+.offline-page .pack-row[data-status='stored'] {
+  border-color: var(--ok-line);
+}
+
+.offline-page .pack-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.offline-page .pack-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.offline-page .pack-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.offline-page .pack-name {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.offline-page .pack-size {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.offline-page .pack-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.offline-page .pack-status[data-status='stored'] {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.offline-page .pack-status[data-status='loading'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.offline-page .pack-status[data-status='partial'] {
+  color: var(--warn);
+}
+
+.offline-page .pack-bar {
+  display: block;
+  width: 76px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.offline-page .pack-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent-solid);
+  transition: width 0.15s;
+}
+
+.offline-page .pack-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.offline-page .pack-actions button {
+  min-width: 68px;
+}
+
+.offline-page .packs-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.offline-page .packs-total {
+  margin-left: auto;
+}
+
+/* 좁은 화면: 이름·크기 줄 아래로 상태와 버튼을 내린다 */
+@media (max-width: 600px) {
+  .offline-page .pack-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon meta status'
+      'actions actions actions';
+    row-gap: 10px;
+  }
+
+  .offline-page .pack-icon {
+    grid-area: icon;
+  }
+
+  .offline-page .pack-meta {
+    grid-area: meta;
+  }
+
+  .offline-page .pack-status {
+    grid-area: status;
+  }
+
+  .offline-page .pack-actions {
+    grid-area: actions;
+  }
+
+  .offline-page .pack-actions button {
+    flex: 1;
+    padding: 9px 12px;
+  }
+
+  .offline-page .packs-actions button {
+    flex: 1 1 140px;
+    padding: 10px 12px;
+  }
+
+  .offline-page .packs-total {
+    margin-left: 0;
+    width: 100%;
+    text-align: center;
+  }
+}
