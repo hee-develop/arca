@@ -1,20 +1,26 @@
 import { expect, test } from '@playwright/test'
 
-test('홈 머리에 도구상자 문구와 전송하지 않는다는 문구가 두 줄로 있다', { tag: '@core' }, async ({ page }) => {
+test('홈은 간결한 마스트헤드를 보여 주고, 소개 화면에 원칙과 제안 이메일이 있다', { tag: '@core' }, async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.home-hero h1')).toHaveText('arca')
-  await expect(page.locator('.nav-item.active .nav-label')).toHaveText('홈')
-  await expect(page.locator('.home-hero p')).toHaveText([
-    '당신을 위한 도구상자',
-    '파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다',
-  ])
-  await expect(page.locator('.home-note')).toHaveText('앱으로 설치하거나 인터넷 없이 쓰려면 오프라인·설치를 보세요.')
+  await expect(page.locator('.brand-name')).toHaveText('arca')
+  await expect(page.locator('.appbar').getByRole('link', { name: '소개' })).toBeVisible()
+  await expect(page.locator('.appbar').getByRole('link', { name: '앱 설치' })).toBeVisible()
+
+  await page.locator('.appbar').getByRole('link', { name: '소개' }).click()
+  await expect(page).toHaveURL(/\/about$/)
+  await expect(page.locator('main h1')).toHaveText('arca 소개')
+  await expect(page.locator('.about-page')).toContainText('파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다')
+  await expect(page.locator('.about-page')).toContainText('더 필요한 기능이 있다면 제안해 주세요')
+  await expect(page.locator('.about-page a[href^="mailto:"]')).toHaveAttribute('href', 'mailto:hello@arca.tools')
+
+  await page.locator('.back-link').click()
+  await expect(page).toHaveURL(/\/$/)
 })
 
-test('홈·오프라인·404 모든 화면 맨 아래에 저작권 줄이 있다', { tag: '@core' }, async ({ page }) => {
-  for (const url of ['/', '/offline', '/nothing']) {
+test('홈·소개·오프라인·404 모든 화면 맨 아래에 저작권 줄이 있다', { tag: '@core' }, async ({ page }) => {
+  for (const url of ['/', '/about', '/offline', '/nothing']) {
     await page.goto(url)
-    await expect(page.locator('main h1:visible'), url).toBeVisible()
+    await expect(page.locator('main h1'), url).toBeAttached()
     await expect(page.getByRole('contentinfo'), url).toHaveText('© 2026 arca. All rights reserved.')
   }
 })
@@ -35,8 +41,8 @@ test('저작권 줄은 내용이 짧으면 창 아래에 붙고, 길면 본문 �
 
   // 내용보다 낮은 창
   await page.setViewportSize({ width: 1440, height: 200 })
-  await page.goto('/')
-  await expect(page.locator('main h1')).toHaveText('arca')
+  await page.goto('/about')
+  await expect(page.locator('main h1')).toHaveText('arca 소개')
   const long = await box()
   expect(long.top).toBeGreaterThanOrEqual(long.shellBottom)
   expect(long.top).toBeGreaterThan(long.height)
@@ -47,7 +53,8 @@ test('없는 도구 주소는 홈으로 돌아갈 길을 준다', async ({ page 
   expect(res!.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1, name: '없는 화면입니다' })).toBeVisible()
   await page.getByRole('link', { name: '홈으로' }).click()
-  await expect(page.locator('.home-hero h1')).toHaveText('arca')
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('.home')).toBeVisible()
 })
 
 test('본문은 최대 폭을 넘지 않는다', async ({ page }) => {
@@ -67,7 +74,7 @@ test('파비콘과 메타가 걸려 있다', async ({ page }) => {
     '/favicon.svg',
   )
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1)
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#5b46e8')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#16653c')
 
   // 링크만 걸고 파일이 없으면 의미가 없다
   for (const path of ['/favicon.svg', '/favicon-96.png', '/apple-touch-icon.png']) {
@@ -94,10 +101,10 @@ test.describe('청크를 받지 못할 때', () => {
 
   test('오프라인에서 실패하면 연결을 확인하라고 안내한다', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('.home-hero h1')).toBeVisible()
+    await expect(page.locator('.home')).toBeVisible()
     await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { get: () => false }))
     await page.route('**/OfflinePage-*.js', (route) => route.abort())
-    await page.locator('.home-note').getByRole('link', { name: '오프라인·설치' }).click()
+    await page.locator('.appbar').getByRole('link', { name: '앱 설치' }).click()
     await expect(page.locator('.crash')).toContainText('네트워크가 끊겨')
   })
 })
@@ -116,14 +123,25 @@ test.describe('테마', () => {
     await page.emulateMedia({ colorScheme: 'dark' })
     await expect(html).toHaveAttribute('data-theme', 'dark')
 
-    // 시스템 → 라이트 → 다크 순환
+    // 시스템 → 라이트 → 다크 순환 (버튼 폭과 아이콘 위치가 변하지 않아 레이아웃 밀림이 없다)
+    const boxOf = () =>
+      toggle.evaluate((el) => ({
+        width: el.getBoundingClientRect().width,
+        iconLeft: el.querySelector('.theme-icon-slot')!.getBoundingClientRect().left,
+      }))
+    const sysBox = await boxOf()
     await toggle.click()
     await expect(page.locator('.theme-label')).toHaveText('라이트')
     await expect(html).toHaveAttribute('data-theme', 'light')
+    const lightBox = await boxOf()
 
     await toggle.click()
     await expect(page.locator('.theme-label')).toHaveText('다크')
     await expect(html).toHaveAttribute('data-theme', 'dark')
+    const darkBox = await boxOf()
+
+    expect(lightBox).toEqual(sysBox)
+    expect(darkBox).toEqual(sysBox)
 
     await page.reload()
     await expect(page.locator('.theme-label')).toHaveText('다크')
@@ -140,6 +158,6 @@ test.describe('테마', () => {
     const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 
     expect(dark).not.toBe(light)
-    expect(dark).toBe('rgb(19, 19, 22)')
+    expect(dark).toBe('rgb(17, 17, 16)')
   })
 })

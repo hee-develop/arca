@@ -8,12 +8,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="arca" />
-    <meta name="theme-color" content="#5b46e8" />
-    <meta name="description" content="당신을 위한 도구상자. 파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다" />
+    <meta name="theme-color" content="#16653c" />
+    <meta name="description" content="설치 없이 브라우저에서 쓰는 일상 도구상자. 파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다" />
     <title>arca</title>
     <!-- 예전 해시 주소(/#/tool/…)는 루트 문서(홈)가 먼저 오므로, 앱이 새 화면을 그릴 때까지 홈 본문을 가린다 -->
     <script>
-      if (/^#\/(tool|offline)/.test(location.hash)) document.documentElement.className = 'legacy-hash'
+      if (/^#\/(tool|offline|about)/.test(location.hash)) document.documentElement.className = 'legacy-hash'
     </script>
     <style>
       .legacy-hash #root {

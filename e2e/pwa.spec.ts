@@ -26,9 +26,9 @@ test('매니페스트가 걸려 있고 필수 항목·아이콘이 있다', { ta
     start_url: './',
     scope: './',
     display: 'standalone',
-    theme_color: '#5b46e8',
+    theme_color: '#16653c',
   })
-  expect(manifest.description).toBe('당신을 위한 도구상자. 파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다')
+  expect(manifest.description).toBe('브라우저 안에서 바로 쓰는 일상 도구상자. 파일과 입력한 내용은 이 기기 밖으로 나가지 않습니다')
   expect(manifest.background_color).toMatch(/^#[0-9a-f]{6}$/i)
 
   const icons = manifest.icons as { src: string; sizes: string; purpose: string }[]
@@ -43,26 +43,28 @@ test('매니페스트가 걸려 있고 필수 항목·아이콘이 있다', { ta
   }
 })
 
-test('서비스 워커가 등록돼 페이지를 맡고, 오프라인 화면이 준비됨을 알린다', { tag: '@core' }, async ({ page }) => {
+test('서비스 워커가 등록돼 페이지를 맡고, 앱 설치 화면이 준비됨을 알린다', { tag: '@core' }, async ({ page }) => {
   await page.goto('/')
   await waitForSw(page)
 
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.scope)
   expect(scope).toBe(new URL('/', page.url()).href)
 
-  // 앱 화면 캐시에 index.html 과, 아직 한 번도 열지 않은 lazy 청크(오프라인 화면)가 들어 있다
+  // 앱 화면 캐시에 index.html 과, 아직 한 번도 열지 않은 lazy 청크(소개·앱 설치 화면)가 들어 있다
   const cached = await page.evaluate(async () => {
     const name = (await caches.keys()).find((k) => k.startsWith('arca-shell-'))!
     return (await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname)
   })
   expect(cached).toContain('/')
+  expect(cached).toContain('/about')
   expect(cached).toContain('/manifest.webmanifest')
   expect(cached).toContain('/offline-packs.json')
   expect(cached.some((p) => /\/assets\/OfflinePage-.*\.js$/.test(p))).toBe(true)
+  expect(cached.some((p) => /\/assets\/AboutPage-.*\.js$/.test(p))).toBe(true)
 
-  await page.getByRole('link', { name: '오프라인·설치' }).first().click()
+  await page.locator('.appbar').getByRole('link', { name: '앱 설치' }).click()
   await expect(page).toHaveURL(/\/offline$/)
-  await expect(page.getByRole('heading', { level: 1, name: '오프라인·설치' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: '앱 설치' })).toBeVisible()
   await expect(page.locator('.shell-status')).toHaveAttribute('data-sw', 'ready')
   await expect(page.locator('.shell-status')).toContainText('인터넷이 끊겨도 열립니다')
 })
@@ -73,27 +75,28 @@ test('오프라인에서 새로고침해도 홈이 뜨고, 열어 본 적 없는
 
   await context.setOffline(true)
   await page.reload()
-  await expect(page.locator('.home-hero h1')).toHaveText('arca')
+  await expect(page.locator('.brand-name')).toHaveText('arca')
 
-  // 이 화면의 청크는 한 번도 열지 않았지만 서비스 워커가 미리 받아 뒀다
-  await page.locator('.home-note').getByRole('link', { name: '오프라인·설치' }).click()
+  // 이 화면들의 청크는 한 번도 열지 않았지만 서비스 워커가 미리 받아 뒀다
+  await page.locator('.appbar').getByRole('link', { name: '소개' }).click()
+  await expect(page.locator('.tool-header h1')).toHaveText('arca 소개')
+
+  await page.locator('.appbar').getByRole('link', { name: '앱 설치' }).click()
   await expect(page.locator('.offline-page .shell-status')).toContainText('인터넷이 끊겨도 열립니다')
 
   // 쿼리가 붙은 주소로 들어와도 저장된 그 화면의 문서로 응답한다
   await page.goto('/offline?from=offline')
-  await expect(page.locator('.tool-header h1')).toHaveText('오프라인·설치')
+  await expect(page.locator('.tool-header h1')).toHaveText('앱 설치')
 })
 
-test('오프라인·설치는 도구 목록(사이드바·홈)에 섞이지 않고, 홈 안내에서 들어갈 수 있다', async ({ page }) => {
+test('앱 설치와 소개는 도구 목록에 섞이지 않고, 상단바에서 들어갈 수 있다', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.sidebar a[href="/offline"]')).toHaveCount(0)
-  await expect(page.locator('.tool-card[href="/offline"]')).toHaveCount(0)
+  await expect(page.locator('.index-row a[href="/offline"]')).toHaveCount(0)
+  await expect(page.locator('.index-row a[href="/about"]')).toHaveCount(0)
 
-  await page.locator('.home-note').getByRole('link', { name: '오프라인·설치' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: '오프라인·설치' })).toBeVisible()
-  // 어떤 도구도 활성으로 보이지 않는다
-  await expect(page.locator('.sidebar .nav-item.active')).toHaveCount(0)
-  await expect(page.locator('.appbar-link')).toHaveClass(/active/)
+  await page.locator('.appbar').getByRole('link', { name: '앱 설치' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: '앱 설치' })).toBeVisible()
+  await expect(page.locator('.appbar a[href="/offline"]')).toHaveClass(/active/)
 })
 
 test.describe('설치 버튼 (Chrome·Edge·안드로이드)', () => {
@@ -113,23 +116,22 @@ test.describe('설치 버튼 (Chrome·Edge·안드로이드)', () => {
     }, outcome)
   const prompted = (page: Page) => page.evaluate(() => (window as unknown as { __prompted: number }).__prompted)
 
-  test('이벤트가 오기 전에는 숨어 있다가, 오면 상단바와 오프라인 화면에 나타나고 누르면 설치 창을 띄운다', async ({ page }) => {
+  test('이벤트가 오기 전에는 안내만 보이다가, 오면 설치 화면에 버튼이 나타나고 누르면 설치 창을 띄운다', async ({ page }) => {
     await page.goto('/offline')
-    await expect(page.getByRole('heading', { level: 1, name: '오프라인·설치' })).toBeVisible()
-    await expect(page.locator('.install-btn')).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1, name: '앱 설치' })).toBeVisible()
+    await expect(page.locator('.offline-install')).toHaveCount(0)
     await expect(page.locator('.offline-page')).toContainText('이 브라우저에서는 설치 버튼을 띄울 수 없습니다')
 
     // 브라우저 기본 안내를 막았는지(preventDefault)도 본다
     expect(await fireInstallPrompt(page, 'accepted')).toBe(true)
-    const appbarInstall = page.locator('.appbar .install-btn')
-    await expect(appbarInstall).toBeVisible()
-    await expect(appbarInstall).toHaveText('앱 설치')
-    await expect(page.locator('.offline-install')).toBeVisible()
+    const installBtn = page.locator('.offline-install')
+    await expect(installBtn).toBeVisible()
+    await expect(installBtn).toHaveText('앱 설치')
 
-    await appbarInstall.click()
+    await installBtn.click()
     expect(await prompted(page)).toBe(1)
     // 설치를 받아들이면 버튼은 사라지고 설치됨으로 바뀐다
-    await expect(page.locator('.install-btn')).toHaveCount(0)
+    await expect(installBtn).toHaveCount(0)
     await expect(page.locator('.offline-page .badge')).toHaveText('설치됨')
   })
 
@@ -138,7 +140,6 @@ test.describe('설치 버튼 (Chrome·Edge·안드로이드)', () => {
     await fireInstallPrompt(page, 'dismissed')
     await page.locator('.offline-install').click()
     expect(await prompted(page)).toBe(1)
-    await expect(page.locator('.install-btn')).toHaveCount(0)
     await expect(page.locator('.offline-install')).toHaveCount(0)
     await expect(page.locator('.offline-page .badge')).toHaveCount(0)
   })
@@ -150,10 +151,10 @@ test.describe('iPhone Safari', () => {
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',
   })
 
-  test('설치 창을 띄울 수 없으니 상단바의 "앱 설치"가 공유 → 홈 화면에 추가 안내로 데려간다', async ({ page }) => {
+  test('상단바의 "앱 설치"가 공유 → 홈 화면에 추가 안내로 데려간다', async ({ page }) => {
     await page.goto('/')
-    const link = page.locator('.appbar .install-btn')
-    await expect(link).toHaveText('앱 설치')
+    const link = page.locator('.appbar').getByRole('link', { name: '앱 설치' })
+    await expect(link).toBeVisible()
     await link.click()
     await expect(page).toHaveURL(/\/offline$/)
 
@@ -175,7 +176,7 @@ test.describe('설치된 앱으로 열렸을 때', () => {
     await page.goto('/offline')
     await expect(page.locator('.offline-page .badge')).toHaveText('설치됨')
     await expect(page.locator('.offline-page')).toContainText('이 기기에 설치돼 있습니다')
-    await expect(page.locator('.install-btn')).toHaveCount(0)
+    await expect(page.locator('.offline-install')).toHaveCount(0)
   })
 })
 

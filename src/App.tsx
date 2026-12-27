@@ -1,19 +1,17 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { APP_NAME, COPYRIGHT } from './config'
 import ErrorBoundary from './shell/ErrorBoundary'
+import Guide from './shell/Guide'
 import Home from './shell/Home'
-import { OfflineIcon } from './shell/icons'
-import InstallButton from './shell/InstallButton'
+import { InstallIcon } from './shell/icons'
 import Logo from './shell/Logo'
-import Sidebar from './shell/Sidebar'
+import { setPageMeta } from './shell/pageMeta'
+import { ToolActiveContext } from './shell/toolActive'
 import ToolNotices from './shell/ToolNotices'
 import UpdateBanner from './shell/UpdateBanner'
-import { ToolActiveContext } from './shell/toolActive'
-import Guide from './shell/Guide'
-import { setPageMeta } from './shell/pageMeta'
 import { usePath, useRoute } from './shell/useRoute'
-import { NOT_FOUND, pageOf, toolPath } from './pages/meta'
 import { useTheme, type ThemeMode } from './shell/useTheme'
+import { NOT_FOUND, pageOf, toolPath } from './pages/meta'
 import { findTool, tools } from './tools/registry'
 
 const THEME_LABEL: Record<ThemeMode, string> = {
@@ -44,8 +42,33 @@ const THEME_ICON: Record<ThemeMode, ReactNode> = {
 
 const NEXT: Record<ThemeMode, ThemeMode> = { system: 'light', light: 'dark', dark: 'system' }
 
-// 오프라인·설치 화면은 가끔 여는 곳이라 껍데기에 묶지 않는다. 가벼운 청크라 서비스 워커가 미리 저장해 오프라인에서도 열린다
+// 소개·오프라인 화면은 가끔 여는 곳이라 껍데기에 묶지 않는다. 가벼운 청크라 서비스 워커가 미리 저장해 오프라인에서도 열린다
+const AboutPage = lazy(() => import('./shell/AboutPage'))
 const OfflinePage = lazy(() => import('./shell/OfflinePage'))
+
+function LoadingView({ label }: { label: string }) {
+  return (
+    <div className="loading-view" role="status" aria-live="polite">
+      <div className="loading-track" aria-hidden>
+        <span className="loading-bar" />
+      </div>
+      <p className="loading-label">{label}</p>
+    </div>
+  )
+}
+
+function InnerPage({ children }: { children: ReactNode }) {
+  return (
+    <div className="inner-page">
+      <div className="inner-wrap">
+        <a className="back-link" href="/">
+          ← 홈
+        </a>
+        {children}
+      </div>
+    </div>
+  )
+}
 
 export default function App() {
   const route = useRoute()
@@ -67,88 +90,117 @@ export default function App() {
   return (
     <div className="app">
       <header className="appbar">
-        <a className="brand" href="/">
-          <Logo />
-          <span className="brand-name">{APP_NAME}</span>
-        </a>
-
-        <div className="appbar-actions">
-          <InstallButton />
-          <a
-            className={`appbar-link${route.name === 'offline' ? ' active' : ''}`}
-            href="/offline"
-            title="오프라인·설치"
-            aria-label="오프라인·설치"
-            aria-current={route.name === 'offline' ? 'page' : undefined}
-          >
-            {OfflineIcon}
-            <span className="appbar-link-label">오프라인·설치</span>
+        <div className="appbar-inner">
+          <a className="brand" href="/">
+            <Logo />
+            <span className="brand-name">{APP_NAME}</span>
           </a>
-          <button
-            className="theme-toggle ghost"
-            onClick={cycle}
-            title={`테마: ${THEME_LABEL[mode]} (누르면 ${THEME_LABEL[NEXT[mode]]})`}
-            aria-label={`테마 ${THEME_LABEL[mode]}, 누르면 ${THEME_LABEL[NEXT[mode]]}`}
-          >
-            {THEME_ICON[mode]}
-            <span className="theme-label">{THEME_LABEL[mode]}</span>
-          </button>
+
+          <div className="appbar-actions">
+            <a
+              className={`appbar-link${route.name === 'about' ? ' active' : ''}`}
+              href="/about"
+              aria-current={route.name === 'about' ? 'page' : undefined}
+            >
+              소개
+            </a>
+            <a
+              className={`appbar-link${route.name === 'offline' ? ' active' : ''}`}
+              href="/offline"
+              aria-current={route.name === 'offline' ? 'page' : undefined}
+            >
+              {InstallIcon}
+              <span>앱 설치</span>
+            </a>
+            <button
+              className="theme-toggle"
+              onClick={cycle}
+              title={`테마: ${THEME_LABEL[mode]} (누르면 ${THEME_LABEL[NEXT[mode]]})`}
+              aria-label={`테마 ${THEME_LABEL[mode]}, 누르면 ${THEME_LABEL[NEXT[mode]]}`}
+            >
+              <span className="theme-icon-slot">{THEME_ICON[mode]}</span>
+              <span className="theme-label">{THEME_LABEL[mode]}</span>
+            </button>
+          </div>
         </div>
       </header>
       <UpdateBanner />
 
       <div className="shell">
-        <Sidebar route={route} />
         <main className="content">
           {route.name === 'home' && <Home />}
+          {route.name === 'about' && (
+            <InnerPage>
+              <ErrorBoundary>
+                <Suspense fallback={<LoadingView label="불러오는 중…" />}>
+                  <AboutPage />
+                </Suspense>
+              </ErrorBoundary>
+            </InnerPage>
+          )}
           {route.name === 'offline' && (
-            <ErrorBoundary>
-              <Suspense fallback={<div className="empty">불러오는 중…</div>}>
-                <OfflinePage />
-              </Suspense>
-            </ErrorBoundary>
+            <InnerPage>
+              <ErrorBoundary>
+                <Suspense fallback={<LoadingView label="불러오는 중…" />}>
+                  <OfflinePage />
+                </Suspense>
+              </ErrorBoundary>
+            </InnerPage>
           )}
           {(route.name === 'notfound' || (route.name === 'tool' && !tool)) && (
-            <div className="not-found">
-              <header className="tool-header">
-                <div>
-                  <h1>{NOT_FOUND.heading}</h1>
-                  <p>
-                    <a href="/">{NOT_FOUND.link}</a>
-                  </p>
-                </div>
-              </header>
-            </div>
+            <InnerPage>
+              <div className="not-found">
+                <header className="tool-header">
+                  <div>
+                    <h1>{NOT_FOUND.heading}</h1>
+                    <p>
+                      <a href="/">{NOT_FOUND.link}</a>
+                    </p>
+                  </div>
+                </header>
+              </div>
+            </InnerPage>
           )}
           {tool && !tool.keepAlive && (
             // 도구를 옮기면 이전 오류 상태가 남지 않도록 key 로 경계를 새로 만든다
-            <ErrorBoundary key={tool.id} toolId={tool.id}>
-              <Suspense fallback={<div className="empty">도구를 불러오는 중…</div>}>
-                <tool.Component />
-                <Guide path={pagePath} />
-              </Suspense>
-            </ErrorBoundary>
+            <InnerPage>
+              <ErrorBoundary key={tool.id} toolId={tool.id}>
+                <Suspense fallback={<LoadingView label="도구를 불러오는 중…" />}>
+                  <tool.Component />
+                  <Guide path={pagePath} />
+                </Suspense>
+              </ErrorBoundary>
+            </InnerPage>
           )}
           {/*
             keepAlive 도구는 항상 같은 자리·같은 key 로 그리고, 활성이 아닐 때 hidden 으로만 숨긴다.
             활성 여부로 위치나 key 가 바뀌면 다시 마운트되어 도구 안의 상태·Worker·오디오가 끊긴다.
           */}
           {kept.map((t) => (
-            <div key={t.id} className="tool-slot" hidden={t.id !== tool?.id}>
-              <ToolActiveContext.Provider value={t.id === tool?.id}>
-                <ErrorBoundary toolId={t.id}>
-                  <Suspense fallback={<div className="empty">도구를 불러오는 중…</div>}>
-                    <t.Component />
-                    <Guide path={t.id === tool?.id ? pagePath : toolPath(t.id)} />
-                  </Suspense>
-                </ErrorBoundary>
-              </ToolActiveContext.Provider>
+            <div key={t.id} className="tool-slot inner-page" hidden={t.id !== tool?.id}>
+              <div className="inner-wrap">
+                <a className="back-link" href="/">
+                  ← 홈
+                </a>
+                <ToolActiveContext.Provider value={t.id === tool?.id}>
+                  <ErrorBoundary toolId={t.id}>
+                    <Suspense fallback={<LoadingView label="도구를 불러오는 중…" />}>
+                      <t.Component />
+                      <Guide path={t.id === tool?.id ? pagePath : toolPath(t.id)} />
+                    </Suspense>
+                  </ErrorBoundary>
+                </ToolActiveContext.Provider>
+              </div>
             </div>
           ))}
         </main>
       </div>
 
-      <footer className="app-footer">{COPYRIGHT}</footer>
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <span>{COPYRIGHT}</span>
+        </div>
+      </footer>
 
       <ToolNotices activeId={tool?.id ?? null} />
     </div>

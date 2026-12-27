@@ -3,15 +3,15 @@
 당신을 위한 도구상자. 브라우저 안에서만 돌아가며, 파일과 입력한 내용은 이 기기 밖으로 나가지 않는다.
 이름은 라틴어로 궤·상자를 뜻하는 arca 에서 왔다.
 
-지금은 공통 껍데기(상단바·사이드바·홈·테마·주소·설치·오프라인)만 있고 도구는 아직 없다. 도구는 하나씩 PR 로
+지금은 공통 껍데기(상단바·홈·소개·테마·주소·설치·오프라인)만 있고 도구는 아직 없다. 도구는 하나씩 PR 로
 더한다([PR 로 기능 더하기](#pr-로-기능-더하기)).
 
 - 스택: Vite + React + TypeScript. 런타임 의존성은 react / react-dom 뿐이다. 도구가 쓰는 라이브러리는 그 도구의
   PR 에서 더한다.
 - 라우팅: History API 로 도구마다 실제 주소(`/tool/{id}`)가 있다. 라우터 라이브러리를 쓰지 않는다. [주소와 검색 노출](#주소와-검색-노출) 참고.
 - 도구는 `lazy` 로 나눠 받는다. 무거운 라이브러리는 그 도구를 열 때만 내려받는다.
-- 테마: 시스템 / 라이트 / 다크 3상태. 상단바 버튼으로 순환하며 `localStorage` 에 남는다.
-- 로고와 파비콘은 같은 마크(톤온톤 글래스 볼트)다. 고칠 때 `public/favicon.svg` 와 `src/shell/Logo.tsx` 를
+- 테마: 시스템 / 라이트(페이퍼) / 다크(잉크) 3상태. 상단바 버튼으로 순환하며 `localStorage` 에 남는다.
+- 로고와 파비콘은 같은 마크(스위스 4-타일 도구함 벡터 마크)다. 고칠 때 `public/favicon.svg` 와 `src/shell/Logo.tsx` 를
   함께 고치고, PNG 5종은 `npm run icons` 로 SVG 에서 다시 뽑는다.
 - lazy 청크를 받지 못하면(네트워크 끊김 등) `ErrorBoundary` 가 안내를 띄운다.
 - PWA: 설치할 수 있고, 앱 화면과 가벼운 도구는 서비스 워커가 저장해 오프라인에서도 열린다. 큰 라이브러리를 쓰는 도구는
@@ -45,24 +45,25 @@ docs/test-cases.md              테스트 케이스 목록(표식 사이는 자�
 .github/pull_request_template.md  PR 본문 틀
 src/
   config.ts                     앱 이름·소개
-  App.tsx                       껍데기: 상단바 + 사이드바 + 라우팅
+  App.tsx                       껍데기: 상단바 + 라우팅 + 풀폭 내부 화면
   pages/                        React 없는 원본 글. 앱과 빌드가 함께 읽는다
     meta.ts                     주소·title·description·도구 그룹, 주소 해석(parse)
     headers.ts                  화면 맨 위 제목·설명(ToolHeader)
     guides.ts                   도구 아래 사용법·자주 묻는 질문
   shell/                        여러 도구가 공유하는 것
-    Home.tsx  Sidebar.tsx  ToolHeader.tsx  Logo.tsx
+    Home.tsx  homeState.ts  ToolHeader.tsx  Logo.tsx
     ErrorBoundary.tsx  useTheme.ts
     useRoute.ts  pageMeta.ts                        History API 라우팅, 탭 제목·메타
     Guide.tsx  PageGuide.tsx                        도구 아래 설명 글(lazy)
     toolActive.ts  toolStatus.ts  ToolNotices.tsx   뒤에서 도는 도구(keepAlive)용
-    pwa.ts  InstallButton.tsx  UpdateBanner.tsx    설치·서비스 워커 상태 (껍데기)
+    pwa.ts  UpdateBanner.tsx                        설치·서비스 워커 상태 (껍데기)
+    AboutPage.tsx  about.css                        소개 화면 (/about, lazy)
     OfflinePage.tsx  offline.css                   오프라인·설치 화면 (/offline, lazy)
     offline.ts                                     오프라인용으로 받기: 받을·둘·지울 파일 계산과 실행
   styles/
-    tokens.css                  색 토큰 (라이트 / 다크)
+    tokens.css                  색 토큰 (아카이벌 페이퍼 라이트 / 옵시디언 잉크 다크)
     base.css                    리셋, 버튼·입력·패널·배지·배너
-    shell.css                   상단바·사이드바·홈
+    shell.css                   상단바·홈 색인·내부 화면
   tools/
     registry.tsx                도구 목록·그룹(이미지 / PDF / 뽑기·추첨 / 생활) — 여기에만 등록하면 된다
     {도구id}/                   도구 하나가 폴더 하나: <이름>Tool.tsx  components/  lib/  styles.css
@@ -299,6 +300,7 @@ public 의 아이콘·매니페스트, 그리고 무겁지 않은 모든 도구 
 | 화면 | 주소 |
 |---|---|
 | 홈 | `/` |
+| 소개 | `/about` |
 | 도구 | `/tool/{id}` |
 | 도구의 추가 탭 | `/tool/{id}/{tab}` |
 | 오프라인·설치 | `/offline` |
