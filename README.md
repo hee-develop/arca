@@ -98,7 +98,7 @@ npm run test:e2e:ui   # 실패 원인을 눈으로 볼 때
 - `npm run test-cases:check`(`qa` 에 포함)는 파일을 고치지 않고, 목록이 낡았으면 실패한다
 - 어느 도구에도 속하지 않는 테스트 파일은 "공통"에 들어간다. E2E 파일 이름이 도구 id 와 다르면 `build/test-cases.ts` 의
   `E2E_ALIASES` 에 적는다
-- PR 본문 틀(`.github/pull_request_template.md`)의 "테스트 케이스" 칸은 `git diff main -- docs/test-cases.md` 로 채운다
+- PR 본문 틀(`.github/pull_request_template.md`)의 "테스트" 절에 `git diff main -- docs/test-cases.md` 기준 추가·변경·삭제 핵심 요약을 적는다
 
 ### WebKit(Safari 엔진) E2E
 
@@ -132,7 +132,7 @@ npm run coverage   # 터미널에 요약, coverage/index.html 에 파일별 상�
 
 - `npm install` 이 `prepare` 스크립트로 `git config core.hooksPath .githooks` 를 걸어, 커밋마다 `.githooks/pre-commit` 이
   빠른 관문(린트 + 타입체크 + 단위 테스트)을 돌린다. 하나라도 실패하면 커밋이 만들어지지 않는다.
-- E2E 는 빌드까지 해서 훅에 넣기엔 느리다. 그래서 훅이 대신하지 않는다 — **커밋 전 전체 `npm run qa` 는 CLAUDE.md 로 강제**한다.
+- E2E 는 빌드까지 해서 훅에 넣기엔 느리다. 그래서 훅이 대신하지 않는다 — **커밋 전 전체 `npm run qa` 는 AGENTS.md(CLAUDE.md) 로 강제**한다.
   훅은 qa 를 건너뛰고 급히 커밋해도 최소한 타입·단위가 깨진 채로는 못 들어가게 하는 안전망이다.
 - 훅은 작업 트리를 검사한다(스테이징된 내용만이 아니다). `git commit --no-verify` 로 우회할 수 있지만 **비상용**이다 —
   쓰면 그 커밋은 검증되지 않았다는 뜻이므로 바로 뒤이어 `npm run qa` 를 돌린다.
