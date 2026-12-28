@@ -1,5 +1,5 @@
 #!/bin/sh
-# 커밋 직전 빠른 관문. E2E 는 빌드까지 해서 느리므로 훅에 넣지 않는다 — 커밋 전 전체 `npm run qa` 는 CLAUDE.md 로 강제한다.
+# 커밋 직전 빠른 관문. E2E 는 빌드까지 해서 느리므로 훅에 넣지 않는다 — 커밋 전 전체 `npm run qa` 는 AGENTS.md(CLAUDE.md) 로 강제한다.
 # 우회는 비상용 `git commit --no-verify` 뿐이다.
 set -e
 cd "$(git rev-parse --show-toplevel)"
