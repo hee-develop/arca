@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { load, store } from '../shared/storage'
 
 export type ThemeMode = 'system' | 'light' | 'dark'
 export type Resolved = 'light' | 'dark'
@@ -6,9 +7,13 @@ export type Resolved = 'light' | 'dark'
 const KEY = 'toolbox.theme'
 const ORDER: ThemeMode[] = ['system', 'light', 'dark']
 
-function read(): ThemeMode {
-  const v = localStorage.getItem(KEY)
+export function loadTheme(): ThemeMode {
+  const v = load(KEY)
   return v === 'light' || v === 'dark' || v === 'system' ? v : 'system'
+}
+
+export function saveTheme(mode: ThemeMode) {
+  store(KEY, mode)
 }
 
 const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -18,9 +23,9 @@ const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matc
  * CSS 미디어쿼리로 나누지 않는 이유는 "시스템"과 "명시적 라이트"를 구분해야 하기 때문이다.
  */
 export function useTheme() {
-  const [mode, setMode] = useState<ThemeMode>(read)
+  const [mode, setMode] = useState<ThemeMode>(loadTheme)
   const [resolved, setResolved] = useState<Resolved>(() =>
-    read() === 'system' ? (prefersDark() ? 'dark' : 'light') : (read() as Resolved),
+    mode === 'system' ? (prefersDark() ? 'dark' : 'light') : mode,
   )
 
   useEffect(() => {
@@ -30,7 +35,7 @@ export function useTheme() {
       document.documentElement.dataset.theme = next
     }
     apply()
-    localStorage.setItem(KEY, mode)
+    saveTheme(mode)
     if (mode !== 'system') return
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     mq.addEventListener('change', apply)
