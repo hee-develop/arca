@@ -98,7 +98,7 @@ npm run test:e2e:ui   # 실패 원인을 눈으로 볼 때
 - `npm run test-cases:check`(`qa` 에 포함)는 파일을 고치지 않고, 목록이 낡았으면 실패한다
 - 어느 도구에도 속하지 않는 테스트 파일은 "공통"에 들어간다. E2E 파일 이름이 도구 id 와 다르면 `build/test-cases.ts` 의
   `E2E_ALIASES` 에 적는다
-- PR 본문 틀(`.github/pull_request_template.md`)의 "검증" 절에 `git diff main -- docs/test-cases.md` 기준 테스트 케이스 변경을 적는다
+- PR 본문 틀(`.github/pull_request_template.md`)의 "테스트" 절에 `git diff main -- docs/test-cases.md` 기준 추가·변경·삭제 핵심 요약을 적는다
 
 ### WebKit(Safari 엔진) E2E
 

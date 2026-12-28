@@ -45,7 +45,7 @@
 - `.githooks/pre-commit` 이 린트·타입체크·단위 테스트를 자동으로 돌린다(`npm install` 이 연결). E2E 는 훅에 없으니 전체 `npm run qa` 는 직접 돌리고,
   `--no-verify` 는 비상용이다(README "커밋 전 관문").
 - 테스트를 더하거나 바꾸면 `npm run test-cases` 로 `docs/test-cases.md` 를 갱신해 함께 커밋한다(`npm run qa` 가 낡은 목록을 잡는다).
-  PR 을 올릴 때는 `.github/pull_request_template.md` 형식(배경 · 변경 사항 As-Is → To-Be · 스크린샷 · 검증)을 따르고, "검증" 절에 테스트 케이스 변경(`git diff main -- docs/test-cases.md`)과 확인하지 못한 것을 적는다.
+  PR 을 올릴 때는 `.github/pull_request_template.md` 형식(배경 · 변경 사항 · [주요 결정] · 스크린샷 · 테스트)을 따르고, "테스트" 절에 `docs/test-cases.md` 기준 추가·변경·삭제 핵심 요약을 적는다(CI 통과·육안 확인 같은 중복 문구는 생략).
 - 원격은 GitHub `hee-develop/arca`(공개)다. `main` 에 직접 push 하지 않는다.
   - 기능은 하나씩 기능 브랜치에서 PR 로 올린다.
   - CI(전체 `qa`)가 통과하고 사용자가 직접 확인한 뒤 squash merge 한다. 에이전트는 사용자의 지시 없이 병합하지 않는다.
