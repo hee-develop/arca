@@ -74,6 +74,8 @@
 | `--warn`, `--warn-bg`, `--warn-line` | 부분 완료·주의·진행 중 점 | |
 | `--bad`, `--bad-bg`, `--bad-line` | 오류 배너, 잘못된 항목, `button.danger` 호버 | 평소 버튼 배경을 빨갛게 채우지 않음 |
 
+> **대비 주의**: 경고·오류 바탕(`--warn-bg`, `--bad-bg`) 위의 글자는 WCAG AA(4.5:1) 대비를 확보하기 위해 `--text`를 쓴다.
+
 ### 호버 · 반전 · 부유 (Interactive & Float)
 
 - `--hover`, `--hover-line`: 일반 버튼·링크 호버
@@ -178,7 +180,7 @@
   - `1.5px dashed var(--line-dashed)` 프레임. 호버 시 `border-color: var(--accent); background: var(--accent-soft)`.
   - **내부 구성은 최대 3줄로 간결하게**: 선 아이콘(선택) + 굵은 행동 문구 1줄 + 지원 형식·단축키 안내 1줄. `<button class="dropzone">` 안에 버튼처럼 보이는 `<span class="drop-cta">`를 또 넣지 않는다(이중 버튼 어포던스 금지).
   - 파일이 이미 있을 때 추가용 작은 드롭존은 `.dropzone.compact`, 창 전체 드래그 시에는 `.drop-overlay`를 쓴다.
-- **오류·안내 배너 (`.banner.error`)**: `1px solid var(--bad-line)` + `--bad-bg` + 닫기 `button.dismiss`.
+- **오류·안내 배너 (`.banner.error`)**: `1px solid var(--bad-line)` + `--bad-bg` + `--text` 글자 + 닫기 `button.dismiss`.
 - **배지 · 카운트 (`.badge`, `.row-badge`, `.count`)**: `--font-mono`, `tabular-nums`, `11-12px`. 위치·상태 배지(예: `1 / 6`, `저장됨`)에도 `1px solid var(--line)` 또는 상태선(`--ok-line` 등)을 붙여 무테두리 회색 칩이 되지 않게 한다.
 - **고정(Sticky) 바**: 상단바(`.appbar`)와 마찬가지로 `background: var(--bg)` + **`1px solid var(--line)`** (`border-bottom` 또는 `border-top`)으로 경계를 마감한다. 스크롤 콘텐츠를 가리기 위해 `linear-gradient` 페이드나 가짜 `box-shadow` 마스킹을 쓰지 않는다.
 - **처리 중 (`.busy`) / 빈 상태 (`.empty`)**: `base.css` 클래스를 그대로 쓴다.

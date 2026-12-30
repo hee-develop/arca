@@ -82,9 +82,11 @@ button {
   transition: border-color 0.12s ease, opacity 0.12s ease;
 }
 
-button:hover:not(:disabled) {
-  background: var(--hover);
-  border-color: var(--hover-line);
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    background: var(--hover);
+    border-color: var(--hover-line);
+  }
 }
 
 button:disabled {
@@ -99,10 +101,12 @@ button.primary {
   font-weight: 600;
 }
 
-button.primary:hover:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
-  opacity: 0.86;
+@media (hover: hover) {
+  button.primary:hover:not(:disabled) {
+    background: var(--ink);
+    border-color: var(--ink);
+    opacity: 0.86;
+  }
 }
 
 button.accent {
@@ -112,9 +116,11 @@ button.accent {
   font-weight: 600;
 }
 
-button.accent:hover:not(:disabled) {
-  background: var(--accent-solid-hover);
-  border-color: var(--accent-solid-hover);
+@media (hover: hover) {
+  button.accent:hover:not(:disabled) {
+    background: var(--accent-solid-hover);
+    border-color: var(--accent-solid-hover);
+  }
 }
 
 button.ghost {
@@ -123,16 +129,20 @@ button.ghost {
   color: var(--text-2);
 }
 
-button.ghost:hover:not(:disabled) {
-  background: var(--hover);
-  border-color: transparent;
-  color: var(--text);
+@media (hover: hover) {
+  button.ghost:hover:not(:disabled) {
+    background: var(--hover);
+    border-color: transparent;
+    color: var(--text);
+  }
 }
 
-button.danger:hover:not(:disabled) {
-  background: var(--bad-bg);
-  border-color: var(--bad-line);
-  color: var(--bad);
+@media (hover: hover) {
+  button.danger:hover:not(:disabled) {
+    background: var(--bad-bg);
+    border-color: var(--bad-line);
+    color: var(--bad);
+  }
 }
 
 .panel {
@@ -198,7 +208,7 @@ button.danger:hover:not(:disabled) {
 .banner.error {
   background: var(--bad-bg);
   border: 1px solid var(--bad-line);
-  color: var(--bad);
+  color: var(--text);
   margin-bottom: 14px;
 }
 
@@ -213,9 +223,11 @@ button.dismiss {
   opacity: 0.85;
 }
 
-button.dismiss:hover {
-  background: none;
-  opacity: 1;
+@media (hover: hover) {
+  button.dismiss:hover {
+    background: none;
+    opacity: 1;
+  }
 }
 
 .empty {
@@ -283,8 +295,10 @@ button.dismiss:hover {
   text-decoration: none;
 }
 
-.crash-link:hover {
-  opacity: 0.86;
+@media (hover: hover) {
+  .crash-link:hover {
+    opacity: 0.86;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
