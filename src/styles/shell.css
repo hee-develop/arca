@@ -73,9 +73,11 @@
   transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
 }
 
-.appbar-link:hover {
-  color: var(--text);
-  background: var(--hover);
+@media (hover: hover) {
+  .appbar-link:hover {
+    color: var(--text);
+    background: var(--hover);
+  }
 }
 
 .appbar-link.active {
@@ -104,10 +106,12 @@
   flex: none;
 }
 
-.theme-toggle:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  background: var(--hover);
-  color: var(--text);
+@media (hover: hover) {
+  .theme-toggle:hover:not(:disabled) {
+    border-color: var(--line-strong);
+    background: var(--hover);
+    color: var(--text);
+  }
 }
 
 .theme-icon-slot {
@@ -156,9 +160,11 @@ button.update-bar-action {
   font-weight: 600;
 }
 
-button.update-bar-action:hover:not(:disabled) {
-  background: var(--accent-solid-hover);
-  border-color: var(--accent-solid-hover);
+@media (hover: hover) {
+  button.update-bar-action:hover:not(:disabled) {
+    background: var(--accent-solid-hover);
+    border-color: var(--accent-solid-hover);
+  }
 }
 
 /* --------------------------------------------------------------- 본문 틀 */
@@ -245,10 +251,12 @@ button.update-bar-action:hover:not(:disabled) {
   transition: color 140ms ease;
 }
 
-.cat-tab:hover:not(:disabled) {
-  background: transparent;
-  border-color: transparent;
-  color: var(--text);
+@media (hover: hover) {
+  .cat-tab:hover:not(:disabled) {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text);
+  }
 }
 
 .cat-tab.active {
@@ -520,10 +528,12 @@ button.update-bar-action:hover:not(:disabled) {
   transition: color 150ms ease, opacity 150ms ease;
 }
 
-.pin-btn:hover:not(:disabled) {
-  background: transparent;
-  border-color: transparent;
-  opacity: 1;
+@media (hover: hover) {
+  .pin-btn:hover:not(:disabled) {
+    background: transparent;
+    border-color: transparent;
+    opacity: 1;
+  }
 }
 
 .pin-btn.pinned {
@@ -607,8 +617,10 @@ button.update-bar-action:hover:not(:disabled) {
   transition: color 0.14s ease;
 }
 
-.back-link:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  .back-link:hover {
+    color: var(--accent);
+  }
 }
 
 /* ------------------------------------------------------------- 로딩 화면 */
@@ -754,8 +766,10 @@ button.update-bar-action:hover:not(:disabled) {
   text-decoration: none;
 }
 
-.tool-toast-go:hover {
-  opacity: 0.86;
+@media (hover: hover) {
+  .tool-toast-go:hover {
+    opacity: 0.86;
+  }
 }
 
 /* ----------------------------------------------- 도구 아래 설명 글 · 없는 화면 */
