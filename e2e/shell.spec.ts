@@ -160,4 +160,34 @@ test.describe('테마', () => {
     expect(dark).not.toBe(light)
     expect(dark).toBe('rgb(17, 17, 16)')
   })
+
+  test('localStorage 가 막혀도 앱이 열리고 테마 전환이 된다', { tag: '@core' }, async ({ page }) => {
+    const errors: Error[] = []
+    page.on('pageerror', (err) => errors.push(err))
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        get() {
+          throw new DOMException('Storage is blocked', 'SecurityError')
+        },
+      })
+    })
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto('/')
+
+    const html = page.locator('html')
+    await expect(page.locator('.brand-name')).toHaveText('arca')
+    await expect(page.locator('.theme-label')).toHaveText('시스템')
+    await expect(html).toHaveAttribute('data-theme', 'light')
+
+    await page.locator('.theme-toggle').click()
+    await expect(page.locator('.theme-label')).toHaveText('라이트')
+    await expect(html).toHaveAttribute('data-theme', 'light')
+
+    await page.locator('.theme-toggle').click()
+    await expect(page.locator('.theme-label')).toHaveText('다크')
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+
+    expect(errors).toEqual([])
+  })
 })

@@ -6,7 +6,7 @@
 
 ### 알고 있는 앱 결함 (아직 고치지 않음)
 
-1. 브라우저가 localStorage 를 막으면 앱 전체가 흰 화면이다(`src/shell/useTheme.ts` 가 `shared/storage` 를 거치지 않는다)
+- 없음
 
 ### 빠진 케이스
 
@@ -23,12 +23,12 @@ E2E 의 "건"은 브라우저가 달라도 같은 테스트를 하나로 센 수
 
 | 도구 | 단위 | E2E |
 |---|---|---|
-| 공통 | 91건 | 41건 (실행 58) |
-| 합계 | 91건 | 41건 (실행 58) |
+| 공통 | 97건 | 42건 (실행 60) |
+| 합계 | 97건 | 42건 (실행 60) |
 
 ## 공통
 
-### 공통 단위 - 91건
+### 공통 단위 - 97건
 
 - `build/pages.test.ts`
   - renderPages
@@ -116,6 +116,11 @@ E2E 의 "건"은 브라우저가 달라도 같은 테스트를 하나로 센 수
   - legacyUrl — 예전 해시 주소
     - 새 주소로 바꾸고 쿼리를 남긴다
     - 예전 주소가 아닌 해시는 건드리지 않는다
+- `src/shared/storage.test.ts`
+  - storage
+    - 값을 저장하고 다시 읽으며, null 을 넘기면 지운다
+    - localStorage 접근 자체가 막혀 예외를 던져도 null 을 돌려주고 저장은 건너뛴다
+    - getItem·setItem·removeItem 이 예외를 던져도 안전하게 건너뛴다
 - `src/shell/homeState.test.ts`
   - togglePinned
     - 없으면 뒤에 추가해 고정한 순서를 유지하고, 이미 있으면 뺀다
@@ -151,13 +156,18 @@ E2E 의 "건"은 브라우저가 달라도 같은 테스트를 하나로 센 수
     - iPhone 은 UA 로, 맥 UA 를 쓰는 iPad 는 터치 지점 수로 가린다
   - installMode
     - 설치됨이 가장 앞서고, 그다음 설치 창, 그다음 iOS 안내
+- `src/shell/useTheme.test.ts`
+  - loadTheme / saveTheme
+    - 저장한 테마를 다시 읽고, 비어 있거나 모르는 값이면 system 을 돌려준다
+    - localStorage 가 막혀 있어도 예외 없이 system 을 돌려주고 저장도 실패하지 않는다
+    - localStorage.setItem 이 예외를 던져도 저장이 크래시하지 않는다
 - `src/tools/registry.test.ts`
   - 도구 그룹
     - 모든 도구의 group 이 TOOL\_GROUPS 에 있다
     - 도구가 그룹별로 붙어 있고 그룹 순서는 TOOL\_GROUPS 를 따른다
     - 도구 id 는 중복되지 않는다
 
-### 공통 E2E - 41건 (실행 58)
+### 공통 E2E - 42건 (실행 60)
 
 - `e2e/empty.spec.ts`
   - 도구가 없으면 홈에 카테고리 바·색인 행·빈 안내 문구가 없다 (크로뮴, WebKit)
@@ -215,5 +225,6 @@ E2E 의 "건"은 브라우저가 달라도 같은 테스트를 하나로 센 수
   - 테마
     - 시스템 설정을 따라가고, 고른 값은 새로고침해도 남는다 (크로뮴, WebKit)
     - 다크에서 실제로 배경색이 바뀐다 (크로뮴, WebKit)
+    - localStorage 가 막혀도 앱이 열리고 테마 전환이 된다 (크로뮴, WebKit)
 
 <!-- 자동 생성 끝 -->
